@@ -17,6 +17,10 @@ contentSecurityPolicy['style-src'] = [
   ...contentSecurityPolicy['style-src'],
   'https://accounts.google.com/gsi/style',
 ];
+contentSecurityPolicy['img-src'] = [
+  ...contentSecurityPolicy['img-src'],
+  'https://*.tile.openstreetmap.org',
+];
 contentSecurityPolicy['frame-src'] = ["'self'", 'https://accounts.google.com/gsi/'];
 contentSecurityPolicy['connect-src'] = ["'self'", 'https://accounts.google.com/gsi/'];
 app.use(helmet({
