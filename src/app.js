@@ -8,7 +8,21 @@ const { notFound, errorHandler } = require('./middleware/error');
 
 const app = express();
 app.set('trust proxy', 1);
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+const contentSecurityPolicy = helmet.contentSecurityPolicy.getDefaultDirectives();
+contentSecurityPolicy['script-src'] = [
+  ...contentSecurityPolicy['script-src'],
+  'https://accounts.google.com/gsi/client',
+];
+contentSecurityPolicy['style-src'] = [
+  ...contentSecurityPolicy['style-src'],
+  'https://accounts.google.com/gsi/style',
+];
+contentSecurityPolicy['frame-src'] = ["'self'", 'https://accounts.google.com/gsi/'];
+contentSecurityPolicy['connect-src'] = ["'self'", 'https://accounts.google.com/gsi/'];
+app.use(helmet({
+  contentSecurityPolicy: { directives: contentSecurityPolicy },
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
 app.use(cors({ origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : true, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use((req, res, next) => {
