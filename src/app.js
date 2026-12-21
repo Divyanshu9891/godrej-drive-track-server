@@ -1,0 +1,36 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const path = require('path');
+const routes = require('./routes');
+const { notFound, errorHandler } = require('./middleware/error');
+
+const app = express();
+app.set('trust proxy', 1);
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({ origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : true, credentials: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use((req, res, next) => {
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  next();
+});
+app.use(express.urlencoded({ extended: true }));
+if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
+
+// Only /uploads/public is exposed. ID proofs live in uploads/private (served only via protected route)
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads', 'public')));
+
+// Serve the built React app
+const publicDir = path.join(__dirname, 'public');
+app.use(express.static(publicDir));
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
+
+app.use('/api', routes);
+app.use(notFound);
+app.use(errorHandler);
+
+module.exports = app;
