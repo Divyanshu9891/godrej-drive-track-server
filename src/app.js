@@ -22,12 +22,20 @@ contentSecurityPolicy['img-src'] = [
   'https://*.tile.openstreetmap.org',
 ];
 contentSecurityPolicy['frame-src'] = ["'self'", 'https://accounts.google.com/gsi/'];
-contentSecurityPolicy['connect-src'] = ["'self'", 'https://accounts.google.com/gsi/'];
+contentSecurityPolicy['connect-src'] = [
+  "'self'",
+  'https://accounts.google.com/gsi/',
+  'wss://godrej-drive-track-server.onrender.com',
+  'https://godrej-drive-track-server.onrender.com',
+];
 app.use(helmet({
   contentSecurityPolicy: { directives: contentSecurityPolicy },
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
-app.use(cors({ origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : true, credentials: true }));
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
+  : true;
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use((req, res, next) => {
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
@@ -35,6 +43,8 @@ app.use((req, res, next) => {
 });
 app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
+
+app.get('/healthz', (req, res) => res.status(200).json({ status: 'ok' }));
 
 // Only /uploads/public is exposed. ID proofs live in uploads/private (served only via protected route)
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads', 'public')));
