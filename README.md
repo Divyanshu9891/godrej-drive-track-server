@@ -67,4 +67,13 @@ Audit log · account enumeration-safe OTP with attempts limit · rate limiting �
 
 ## Production notes
 Use HTTPS, a strong `JWT_SECRET`, a real SMTP/SMS provider (`npm i twilio` for SMS), and object storage (S3) instead of local `uploads/` if you run multiple servers.
+
+## Map tiles
+Leaflet requests Geoapify raster tiles through the server-side `/api/maps/tiles/:z/:x/:y.png` proxy. Create a Geoapify project and set `MAP_API_KEY` in the server environment. Keep the key out of frontend code. The free plan has a daily quota; display Geoapify and OpenStreetMap attribution on the map.
+
+```env
+MAP_TILE_URL=https://maps.geoapify.com/v1/tile/osm-carto/{z}/{x}/{y}.png?apiKey={MAP_API_KEY}
+MAP_API_KEY=your-geoapify-api-key
+FRONTEND_URL=https://your-frontend-domain.com
+```
 # godrej-drive-track-server
