@@ -91,9 +91,11 @@ app.get('/api/maps/tiles/:z/:x/:y.png', async (req, res) => {
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) {
-      const message = response.status === 401 || response.status === 403
-        ? 'Map tile provider rejected the API key. Check MAP_API_KEY and its domain restrictions.'
-        : 'Map tile provider request failed.';
+      const message = response.status === 401
+        ? 'Geoapify rejected MAP_API_KEY. Verify the Geoapify key in the server environment.'
+        : response.status === 403
+          ? 'Geoapify denied this request. Check the key origin restrictions and project quota.'
+          : `Geoapify tile request failed with status ${response.status}.`;
       return res.status(502).type('text/plain').send(message);
     }
 
